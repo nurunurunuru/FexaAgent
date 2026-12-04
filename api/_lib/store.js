@@ -1,5 +1,6 @@
-// Order storage: a plain JSON file on your own server. No external database, no tokens.
-// Location: <DATA_DIR>/orders.json  (DATA_DIR defaults to ./data)
+// Order storage.
+//  - MONGODB_URI set  -> MongoDB (use this on Vercel).
+//  - MONGODB_URI empty -> JSON file at <DATA_DIR>/orders.json (own server / local dev, nothing to set up).
 import fs from "node:fs";
 import path from "node:path";
 
@@ -18,7 +19,7 @@ const writeFile = (rows) => {
   fs.renameSync(tmp, FILE);
 };
 
-export const store = {
+const fileStore = {
   async create(order) {
     const rows = readFile();
     if (rows.some((o) => o.trxId === order.trxId)) return { duplicate: true };
@@ -44,4 +45,53 @@ export const store = {
   },
 };
 
+/* ---------------- MongoDB ---------------- */
+let colPromise;
+const getCollection = () => {
+  if (!colPromise) {
+    colPromise = (async () => {
+      const { MongoClient } = await import("mongodb"); // only loaded when MONGODB_URI is set
+      const client = new MongoClient(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 8000, maxPoolSize: 5 });
+      await client.connect();
+      const col = client.db(process.env.MONGODB_DB || "fexa").collection("orders");
+      await col.createIndex({ trxId: 1 }, { unique: true });
+      return col;
+    })().catch((e) => { colPromise = undefined; throw e; }); // retry on next request
+  }
+  return colPromise;
+};
+
+const out = (doc) => {
+  if (!doc) return null;
+  const { _id, ...rest } = doc;
+  return { id: _id, ...rest };
+};
+
+const mongoStore = {
+  async create(order) {
+    const col = await getCollection();
+    const { id, ...rest } = order;
+    try {
+      await col.insertOne({ _id: id, ...rest });
+    } catch (e) {
+      if (e && e.code === 11000) return { duplicate: true };
+      throw e;
+    }
+    return { order };
+  },
+  async list() {
+    const col = await getCollection();
+    return (await col.find({}).sort({ createdAt: -1 }).toArray()).map(out);
+  },
+  async update(id, patch) {
+    const col = await getCollection();
+    return out(await col.findOneAndUpdate({ _id: id }, { $set: patch }, { returnDocument: "after" }));
+  },
+  async remove(id) {
+    const col = await getCollection();
+    return (await col.deleteOne({ _id: id })).deletedCount > 0;
+  },
+};
+
+export const store = process.env.MONGODB_URI ? mongoStore : fileStore;
 export const storeReady = () => true;
