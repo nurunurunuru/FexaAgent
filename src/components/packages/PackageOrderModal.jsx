@@ -44,11 +44,11 @@ const validate = (v) => {
   return e;
 };
 
-const Field = ({ icon: Icon, label, hint, error, optional, children }) => (
+const Field = ({ icon: Icon, label, hint, error, Must, children }) => (
   <label className={`fx-field ${error ? "has-error" : ""}`}>
     <span className="fx-label">
       {label}
-      {optional && <em>optional</em>}
+      {Must && <em>Must</em>}
     </span>
     <span className="fx-input-wrap">
       <Icon size={16} className="fx-input-icon" />
@@ -203,7 +203,7 @@ const PackageOrderModal = ({ plan, onClose }) => {
                 <Field icon={MessageCircle} label="WhatsApp number" error={errors.whatsapp}>
                   <input type="tel" value={values.whatsapp} onChange={set("whatsapp")} placeholder="01XXXXXXXXX" autoComplete="tel" />
                 </Field>
-                <Field icon={Globe} label="Website link" optional error={errors.website}>
+                <Field icon={Globe} label="Website link" Must error={errors.website}>
                   <input value={values.website} onChange={set("website")} placeholder="https://yourwebsite.com" autoComplete="url" />
                 </Field>
               </div>

@@ -1,64 +1,153 @@
-import { Bot } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
 import FacebookIcon from "../icons/FacebookIcon";
 import LinkedinIcon from "../icons/LinkedinIcon";
 import TwitterIcon from "../icons/TwitterIcon";
 import YoutubeIcon from "../icons/YoutubeIcon";
+import "./footer.css";
 
-const FOOTER_COLS = {
-  Product: ["AI Chat", "AI Recruiter", "AI Voice", "AI Solutions", "Integrations"],
-  Company: ["About", "Careers", "Blog", "Contact"],
-  Resources: ["Help Center", "Documentation", "Case Studies", "Pricing"],
+const LOGO_SRC = "/images/logo.png";
+
+// [label, href]  — put real links here whenever the pages exist
+export const FOOTER_COLS = {
+  Product: [
+    ["AI Chat", "/ai-chat"],
+    ["AI Recruiter", "#"],
+    ["AI Voice", "/ai-voice"],
+    ["AI Solutions", "#"],
+    ["Integrations", "#"],
+  ],
+  Company: [
+    ["About", "#"],
+    ["Careers", "#"],
+    ["Blog", "#"],
+    ["Contact", "#"],
+  ],
+  Resources: [
+    ["Help Center", "#"],
+    ["Documentation", "#"],
+    ["Case Studies", "#"],
+    ["Pricing", "/ai-voice"],
+  ],
 };
 
+const SOCIALS = [
+  ["LinkedIn", LinkedinIcon],
+  ["Facebook", FacebookIcon],
+  ["X (Twitter)", TwitterIcon],
+  ["YouTube", YoutubeIcon],
+];
 
-function Footer() {
+const DEFAULT_TAGLINE = (
+  <>
+    AI agents for modern businesses. <b>Automate.</b> <b>Engage.</b> <b>Grow.</b>
+  </>
+);
+
+function Footer({
+  columns = FOOTER_COLS,
+  tagline = DEFAULT_TAGLINE,
+  cta = { label: "Explore AI Voice", href: "/ai-voice" },
+  copyright = "© 2026 Fexa Agent. All rights reserved.",
+}) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return setSeen(true);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <footer className="border-t border-white/10 bg-slate-950 pt-14">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-10 px-6 pb-10 sm:grid-cols-4">
-        <div className="col-span-2 sm:col-span-1">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-400 text-slate-950">
-              <Bot size={14} />
-            </span>
-            <span className="text-base font-bold text-slate-900">Fexa Agent</span>
+    <footer ref={ref} className={`ft ${seen ? "ft-in" : ""}`}>
+      <div className="ft-card">
+        <span className="ft-glow ft-glow-a" />
+        <span className="ft-glow ft-glow-b" />
+        <span className="ft-dots" />
+
+        {/* ---------- main ---------- */}
+        <div className="ft-main">
+          <div className="ft-brand">
+            <a href="/" aria-label="Fexa Agents home" className="ft-logo">
+              <img src={LOGO_SRC} alt="Fexa Agents" draggable="false" />
+            </a>
+
+            <p className="ft-tag">{tagline}</p>
+
+            <a href={cta.href} className="ft-cta">
+              <span>{cta.label}</span>
+              <i>
+                <ArrowRight size={16} />
+              </i>
+            </a>
+
+            <div className="ft-socials">
+              {SOCIALS.map(([name, Icon]) => (
+                <a key={name} href="#" aria-label={name} className="ft-social">
+                  <Icon size={17} />
+                </a>
+              ))}
+            </div>
           </div>
-          <p className="mt-3 max-w-[200px] text-xs leading-relaxed text-slate-500">
-            AI agents for modern businesses. Automate. Engage. Grow.
-          </p>
-          <div className="mt-4 flex gap-3 text-slate-500">
-            {[LinkedinIcon, FacebookIcon, TwitterIcon, YoutubeIcon].map((Icon, i) => (
-              <a key={i} href="#" className="transition-colors hover:text-emerald-700">
-                <Icon size={16} />
-              </a>
-            ))}
-          </div>
+
+          {Object.entries(columns).map(([col, links]) => (
+            <nav key={col} className="ft-col" aria-label={col}>
+              <h4>{col}</h4>
+              <ul>
+                {links.map(([label, href]) => (
+                  <li key={label}>
+                    <a href={href}>
+                      <span>{label}</span>
+                      <ArrowUpRight size={13} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
-        {Object.entries(FOOTER_COLS).map(([col, links]) => (
-          <div key={col}>
-            <div className="mb-4 text-xs font-semibold text-slate-900">{col}</div>
-            <ul className="flex flex-col gap-2.5">
-              {links.map((l) => (
-                <li key={l}>
-                  <a href="#" className="text-xs text-slate-500 transition-colors hover:text-emerald-700">
-                    {l}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+        {/* ---------- bottom bar ---------- */}
+        <div className="ft-bottom">
+          <p>{copyright}</p>
 
-      <div className="border-t border-white/10 px-6 py-6 text-center text-xs text-slate-600">
-        © 2026 Fexa Agent. All rights reserved.
+          <div className="ft-legal">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+            <a href="#">Cookies</a>
+          </div>
+
+          <button
+            type="button"
+            className="ft-top"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-label="Back to top"
+          >
+            Back to top
+            <i>
+              <ArrowUp size={14} />
+            </i>
+          </button>
+        </div>
+
+        {/* giant watermark */}
+        <div className="ft-mark" aria-hidden="true">
+          Fexa Agents
+        </div>
       </div>
     </footer>
   );
 }
-
-/* ----------------------------------------------------------------------- */
-/*  App                                                                       */
-/* ----------------------------------------------------------------------- */
 
 export default Footer;
