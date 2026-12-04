@@ -19,8 +19,14 @@ import AIVoicePage from "./components/ai-voice/AIVoicePage";
 // ADDED 1: use case detail page import
 import UseCaseDetail from "./components/ai-voice/components/UseCaseDetail";
 
+// Super admin panel (package orders)
+import SuperAdmin from "./components/superadmin/SuperAdmin";
+
 export default function App() {
   const path = window.location.pathname;
+
+  // /superadmin  ->  admin panel (no navbar / landing page)
+  if (/^\/superadmin\/?$/.test(path)) return <SuperAdmin />;
 
   const isAIChatPage = path === "/ai-chat";
   const isAIVoicePage = path === "/ai-voice";

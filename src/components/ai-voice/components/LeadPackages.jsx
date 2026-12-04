@@ -10,15 +10,7 @@ import {
   Zap,
 } from "lucide-react";
 import VoiceSectionTitle from "./VoiceSectionTitle";
-
-/* =========================================================
-   Google Form link gulo ekhane boshan (3-ta package-er jonno)
-   ========================================================= */
-const FORM_LINKS = {
-  basic: "https://docs.google.com/forms/d/e/1FAIpQLSfbw4CUVXyaYG8s95kRMoFCBMDR03NKryLEBXGf1CjaKkQEhA/viewform",
-  premium: "https://docs.google.com/forms/d/e/1FAIpQLSfbw4CUVXyaYG8s95kRMoFCBMDR03NKryLEBXGf1CjaKkQEhA/viewform",
-  platinum: "https://docs.google.com/forms/d/e/1FAIpQLSfbw4CUVXyaYG8s95kRMoFCBMDR03NKryLEBXGf1CjaKkQEhA/viewform",
-};
+import PackageOrderModal from "../../packages/PackageOrderModal";
 
 const PLANS = [
   {
@@ -104,7 +96,7 @@ const onMove = (e) => {
   e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
 };
 
-const PlanCard = ({ plan, run }) => {
+const PlanCard = ({ plan, run, onSelect }) => {
   const { icon: Icon } = plan;
   const price = useCountUp(plan.price, run);
   const leads = useCountUp(plan.leads, run);
@@ -153,15 +145,10 @@ const PlanCard = ({ plan, run }) => {
         ))}
       </ul>
 
-      <a
-        className="pk-btn"
-        href={FORM_LINKS[plan.key]}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <button type="button" className="pk-btn" onClick={() => onSelect(plan)}>
         {plan.cta}
         <ArrowRight size={17} />
-      </a>
+      </button>
     </article>
   );
 };
@@ -170,6 +157,7 @@ const PlanCard = ({ plan, run }) => {
 const LeadPackages = () => {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
+  const [selected, setSelected] = useState(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -195,7 +183,7 @@ const LeadPackages = () => {
 
       <div className="pk-grid">
         {PLANS.map((plan) => (
-          <PlanCard key={plan.key} plan={plan} run={inView} />
+          <PlanCard key={plan.key} plan={plan} run={inView} onSelect={setSelected} />
         ))}
       </div>
 
@@ -206,6 +194,8 @@ const LeadPackages = () => {
           </span>
         ))}
       </div>
+
+      {selected && <PackageOrderModal plan={selected} onClose={() => setSelected(null)} />}
     </section>
   );
 };

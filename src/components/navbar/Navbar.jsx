@@ -8,6 +8,7 @@ import {
   Menu,
   MessageSquare,
   Network,
+  ShieldCheck,
   Sparkles,
   Users,
   Workflow,
@@ -341,6 +342,14 @@ function Navbar() {
           <div className="hidden items-center gap-5 md:flex">
 
             <a
+              href="/superadmin"
+              className="navbar-signin inline-flex items-center gap-1.5"
+            >
+              <ShieldCheck size={13} />
+              Super Admin
+            </a>
+
+            <a
               href="#"
               className="navbar-signin"
             >
@@ -484,6 +493,14 @@ function Navbar() {
                 </a>
               ))}
             </div>
+
+            <a
+              href="/superadmin"
+              onClick={closeMenus}
+              className="navbar-mobile-signin"
+            >
+              Super Admin
+            </a>
 
             <a
               href="#"
