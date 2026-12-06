@@ -167,3 +167,14 @@
   .sa-search input { width: 100%; }
   .sa-drawer { max-width: none; }
 }
+
+/* trial + payment method */
+.sa-method { display: inline-block; margin-right: 6px; padding: 2px 9px; border-radius: 7px; font-size: 11px; font-weight: 800; color: #9d174d; background: #fce7f3; }
+.sa-method.is-nagad { color: #9a3412; background: #ffedd5; }
+.sa-method.is-rocket { color: #6b21a8; background: #f3e8ff; }
+.sa-table td .sa-method + code { margin-left: 2px; }
+.sa-trial-tag { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #1d4ed8; background: #dbeafe; border: 1px solid #bfdbfe; }
+.sa-none { font-style: italic; }
+.sa-stat em.is-trial-note { color: #1d4ed8; }
+.sa-amount.is-trial { background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(59, 130, 246, 0.04)); border-color: rgba(59, 130, 246, 0.35); }
+.sa-amount.is-trial strong { color: #1d4ed8; }

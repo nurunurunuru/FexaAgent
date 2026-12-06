@@ -17,7 +17,7 @@
 .fx-spin { animation: fxSpin 0.8s linear infinite; }
 
 .fx-modal {
-  position: relative; width: 100%; max-width: 640px; margin: auto; color: var(--ink);
+  position: relative; width: 100%; max-width: 680px; margin: auto; color: var(--ink);
   background: linear-gradient(170deg, #ffffff, #f6faf9); border-radius: 28px; overflow: hidden;
   border: 1px solid rgba(5, 150, 105, 0.22);
   box-shadow: 0 40px 100px rgba(2, 8, 23, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
@@ -66,7 +66,7 @@
 
 .fx-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fx-label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--soft); }
-.fx-label em { font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--mut); padding: 1px 7px; border-radius: 999px; background: #eef2f4; }
+.fx-label em { font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #b45309; padding: 1px 8px; border-radius: 999px; background: #fef3c7; border: 1px solid #fde68a; }
 .fx-input-wrap { position: relative; display: block; }
 .fx-input-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #8aa39c; pointer-events: none; transition: color 0.2s; }
 .fx-input-wrap input {
@@ -83,7 +83,7 @@
 .fx-hint { font-size: 11.5px; color: var(--mut); }
 
 /* bkash panel */
-.fx-pay { margin-bottom: 18px; padding: 16px; border-radius: 20px; background: linear-gradient(160deg, #fff5fa, #fff); border: 1.5px solid rgba(226, 19, 110, 0.22); }
+.fx-pay { margin-bottom: 18px; padding: 16px; border-radius: 20px; background: linear-gradient(160deg, color-mix(in srgb, var(--mc, #e2136e) 7%, #fff), #fff); border: 1.5px solid color-mix(in srgb, var(--mc, #e2136e) 28%, transparent); }
 .fx-pay-top { display: flex; align-items: center; gap: 14px; }
 .fx-pay-top > div:nth-child(2) { flex: 1; min-width: 0; }
 .fx-bkash-logo {
@@ -91,13 +91,13 @@
   letter-spacing: -0.02em; background: linear-gradient(135deg, #e2136e, #b30d56); box-shadow: 0 8px 20px rgba(226, 19, 110, 0.3);
 }
 .fx-pay-top small { display: block; font-size: 11.5px; font-weight: 600; color: var(--mut); }
-.fx-pay-top strong { display: block; margin-top: 2px; font-size: 22px; font-weight: 800; letter-spacing: 0.02em; color: var(--bk); font-variant-numeric: tabular-nums; }
+.fx-pay-top strong { display: block; margin-top: 2px; font-size: 22px; font-weight: 800; letter-spacing: 0.02em; color: var(--mc, #e2136e); font-variant-numeric: tabular-nums; }
 .fx-copy, .fx-ticket button {
   display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 11px; font: inherit; font-size: 12.5px; font-weight: 700;
-  color: var(--bk); background: #fff; border: 1.5px solid rgba(226, 19, 110, 0.3); cursor: pointer; transition: all 0.2s;
+  color: var(--mc, #e2136e); background: #fff; border: 1.5px solid color-mix(in srgb, var(--mc, #e2136e) 35%, transparent); cursor: pointer; transition: all 0.2s;
 }
-.fx-copy:hover { background: var(--bk); color: #fff; }
-.fx-pay-amount { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 12px; padding: 11px 14px; border-radius: 13px; background: #fff; border: 1px dashed rgba(226, 19, 110, 0.4); }
+.fx-copy:hover, .fx-copy.is-active { background: var(--mc, #e2136e); color: #fff; }
+.fx-pay-amount { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 12px; padding: 11px 14px; border-radius: 13px; background: #fff; border: 1px dashed color-mix(in srgb, var(--mc, #e2136e) 45%, transparent); }
 .fx-pay-amount span { font-size: 13px; font-weight: 600; color: var(--soft); }
 .fx-pay-amount b { font-size: 22px; font-weight: 800; color: var(--ink); }
 .fx-steps { padding-left: 18px; display: grid; gap: 5px; font-size: 12.5px; line-height: 1.5; color: var(--soft); }
@@ -144,3 +144,85 @@
 @media (prefers-reduced-motion: reduce) {
   .fx-overlay, .fx-modal, .fx-success-ring { animation: none !important; }
 }
+
+/* ---------- awareness notice ---------- */
+.fx-notice { display: flex; gap: 12px; margin-bottom: 22px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(135deg, #fffbeb, #fff7e0); border: 1.5px solid #fcd980; }
+.fx-notice-ic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px; color: #b45309; background: #fef0c3; }
+.fx-notice b { display: block; font-size: 13.5px; font-weight: 800; color: #92400e; }
+.fx-notice p { margin-top: 3px; font-size: 12.5px; line-height: 1.55; color: #a16207; }
+
+/* ---------- phone prefix ---------- */
+.fx-prefix { position: absolute; left: 38px; top: 50%; transform: translateY(-50%); padding-right: 9px; font-size: 14px; font-weight: 700; color: var(--soft); border-right: 1.5px solid var(--line); line-height: 20px; pointer-events: none; }
+.fx-input-wrap.has-prefix input { padding-left: 82px; }
+
+/* ---------- payment method picker ---------- */
+.fx-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.fx-method {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px 12px; border-radius: 16px; font: inherit; cursor: pointer;
+  font-size: 13px; font-weight: 800; color: var(--soft); background: #fff; border: 1.5px solid var(--line); transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fx-method:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--mc) 50%, transparent); }
+.fx-method.is-on { color: var(--ink); border-color: var(--mc); background: color-mix(in srgb, var(--mc) 7%, #fff); box-shadow: 0 0 0 4px color-mix(in srgb, var(--mc) 14%, transparent), 0 10px 22px color-mix(in srgb, var(--mc) 16%, transparent); }
+.fx-method i { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; background: var(--mc); }
+.fx-logo-img { display: block; object-fit: contain; border-radius: 10px; flex: none; }
+.fx-logo-fallback { display: grid; place-items: center; flex: none; border-radius: 12px; color: #fff; font-weight: 900; font-size: 18px; background: linear-gradient(135deg, var(--mc), color-mix(in srgb, var(--mc) 70%, #000)); }
+.fx-pay-top .fx-logo-img, .fx-pay-top .fx-logo-fallback { border-radius: 16px; box-shadow: 0 8px 20px color-mix(in srgb, var(--mc) 25%, transparent); }
+.fx-pay-btns { display: flex; flex-direction: column; gap: 6px; }
+.fx-qr { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; padding: 14px; border-radius: 16px; background: #fff; border: 1px dashed color-mix(in srgb, var(--mc) 45%, transparent); }
+.fx-qr img { width: 190px; max-width: 100%; height: auto; border-radius: 12px; }
+.fx-qr span { font-size: 12px; font-weight: 600; color: var(--mut); }
+
+/* ---------- review step ---------- */
+.fx-review { padding-top: 24px; }
+.fx-rv-card { margin-bottom: 14px; padding: 6px 18px 12px; border-radius: 18px; background: #fff; border: 1.5px solid rgba(5, 150, 105, 0.16); }
+.fx-rv-card h5 { margin: 0; padding: 12px 0 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--g2); }
+.fx-rv-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; font-size: 13.5px; border-bottom: 1px solid var(--line); }
+.fx-rv-row:last-of-type { border-bottom: 0; }
+.fx-rv-row span { flex: none; color: var(--mut); font-weight: 600; }
+.fx-rv-row b { min-width: 0; text-align: right; font-weight: 700; word-break: break-word; }
+.fx-rv-method { display: inline-flex; align-items: center; gap: 8px; }
+.fx-rv-total { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding: 12px 14px; border-radius: 13px; background: linear-gradient(135deg, rgba(9, 220, 154, 0.18), rgba(9, 220, 154, 0.05)); border: 1px solid rgba(5, 150, 105, 0.3); }
+.fx-rv-total span { font-size: 13px; font-weight: 700; color: var(--soft); }
+.fx-rv-total b { font-size: 22px; font-weight: 800; color: var(--g2); }
+.fx-agree { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; padding: 14px 16px; border-radius: 14px; cursor: pointer; background: #f3f8f6; border: 1.5px solid var(--line); font-size: 13px; line-height: 1.5; font-weight: 600; color: var(--soft); }
+.fx-agree input { flex: none; width: 18px; height: 18px; margin-top: 1px; accent-color: #059669; cursor: pointer; }
+.fx-rv-actions { display: flex; gap: 12px; margin-top: 16px; }
+.fx-rv-actions .fx-submit { margin-top: 0; flex: 1; }
+.fx-back { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 54px; padding: 0 22px; border-radius: 16px; font: inherit; font-size: 15px; font-weight: 800; color: var(--soft); background: #fff; border: 1.5px solid var(--line); cursor: pointer; transition: all 0.2s; }
+.fx-back:hover:not(:disabled) { border-color: rgba(5, 150, 105, 0.5); color: var(--g2); }
+.fx-submit:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+.fx-submit[disabled]:not(.fx-submit-sm) { cursor: not-allowed; }
+
+/* ---------- invoice button ---------- */
+.fx-invoice { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 52px; margin: 14px 0 0; border-radius: 16px; font: inherit; font-size: 15px; font-weight: 800; color: #fff; cursor: pointer; border: 0; background: linear-gradient(135deg, #04261c, #06543b 60%, #067a56); box-shadow: 0 14px 30px rgba(6, 84, 59, 0.28); transition: transform 0.25s, box-shadow 0.25s; }
+.fx-invoice:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 18px 38px rgba(6, 84, 59, 0.36); }
+.fx-invoice:disabled { opacity: 0.7; cursor: wait; }
+.fx-submit-sm { height: 48px; margin-top: 12px; background: #fff; color: var(--ink); border: 1.5px solid var(--line); box-shadow: none; }
+.fx-submit-sm:hover:not(:disabled) { box-shadow: none; border-color: rgba(5, 150, 105, 0.5); }
+
+@media (max-width: 560px) {
+  .fx-methods { gap: 8px; }
+  .fx-method { padding: 12px 4px 10px; font-size: 12px; }
+  .fx-pay-top { flex-wrap: wrap; }
+  .fx-pay-btns { flex-direction: row; width: 100%; }
+  .fx-pay-btns .fx-copy { flex: 1; justify-content: center; }
+  .fx-rv-actions { flex-direction: column-reverse; }
+  .fx-back { height: 46px; }
+}
+
+/* small fixes */
+.fx-steps { list-style: decimal; }
+.fx-rv-row b .fx-rv-method, .fx-rv-row b .fx-rv-method * { color: var(--ink); }
+.fx-rv-total b { color: #047857; }
+
+/* real brand logos */
+.fx-logo-img { display: block; max-width: 100%; object-fit: contain; border-radius: 0; box-shadow: none !important; user-select: none; }
+.fx-method-logo { display: grid; place-items: center; height: 40px; }
+.fx-method { padding-top: 12px; }
+.fx-method > span:not(.fx-method-logo) { font-size: 12px; font-weight: 800; color: var(--mut); }
+.fx-method.is-on > span:not(.fx-method-logo) { color: var(--ink); }
+.fx-pay-logo { display: grid; place-items: center; flex: none; min-width: 84px; height: 58px; padding: 0 14px; border-radius: 16px; background: #fff; border: 1.5px solid color-mix(in srgb, var(--mc) 30%, transparent); box-shadow: 0 8px 20px color-mix(in srgb, var(--mc) 16%, transparent); }
+.fx-pay-logo .fx-logo-fallback { border-radius: 12px; }
+.fx-rv-method .fx-logo-img { height: 22px; }
+.fx-method-logo { height: 46px; }
+.fx-pay-logo { min-width: 96px; height: 66px; }

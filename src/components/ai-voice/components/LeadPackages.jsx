@@ -4,6 +4,7 @@ import {
   Check,
   Crown,
   Gem,
+  Gift,
   Rocket,
   ShieldCheck,
   Sparkles,
@@ -145,9 +146,14 @@ const PlanCard = ({ plan, run, onSelect }) => {
         ))}
       </ul>
 
-      <button type="button" className="pk-btn" onClick={() => onSelect(plan)}>
+      <button type="button" className="pk-btn" onClick={() => onSelect(plan, "paid")}>
         {plan.cta}
         <ArrowRight size={17} />
+      </button>
+
+      <button type="button" className="pk-trial" onClick={() => onSelect(plan, "trial")}>
+        <Gift size={15} />
+        Try Free Trial
       </button>
     </article>
   );
@@ -183,7 +189,7 @@ const LeadPackages = () => {
 
       <div className="pk-grid">
         {PLANS.map((plan) => (
-          <PlanCard key={plan.key} plan={plan} run={inView} onSelect={setSelected} />
+          <PlanCard key={plan.key} plan={plan} run={inView} onSelect={(p, mode) => setSelected({ plan: p, mode })} />
         ))}
       </div>
 
@@ -195,7 +201,9 @@ const LeadPackages = () => {
         ))}
       </div>
 
-      {selected && <PackageOrderModal plan={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <PackageOrderModal key={`${selected.plan.key}-${selected.mode}`} plan={selected.plan} mode={selected.mode} onClose={() => setSelected(null)} />
+      )}
     </section>
   );
 };

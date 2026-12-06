@@ -1886,6 +1886,17 @@ a.usecase-card .usecase-image { height: 100%; }
 .pk-btn:hover { transform: translateY(-2px); gap: 13px; box-shadow: 0 12px 30px rgba(5, 150, 105, 0.25); }
 .pk-card.is-featured .pk-btn { color: #02110c; border: 0; background: linear-gradient(135deg, #09dc9a, #14d18c 55%, #10c985); box-shadow: 0 12px 30px rgba(5, 150, 105, 0.3); }
 
+/* free trial button */
+.pk-trial {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; padding: 12px 20px; border-radius: 15px;
+  font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; color: #047857;
+  background: rgba(5, 150, 105, 0.07); border: 1.5px dashed rgba(5, 150, 105, 0.45);
+  transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+.pk-trial:hover { transform: translateY(-2px); background: rgba(5, 150, 105, 0.14); border-style: solid; border-color: #059669; }
+.pk-card.is-dark .pk-trial { color: #7ee7c1; background: rgba(126, 231, 193, 0.08); border-color: rgba(126, 231, 193, 0.4); }
+.pk-card.is-dark .pk-trial:hover { background: rgba(126, 231, 193, 0.16); border-color: #7ee7c1; }
+
 /* trust */
 .pk-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 44px; }
 .pk-trust span {

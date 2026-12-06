@@ -22,7 +22,7 @@ const writeFile = (rows) => {
 const fileStore = {
   async create(order) {
     const rows = readFile();
-    if (rows.some((o) => o.trxId === order.trxId)) return { duplicate: true };
+    if (order.trxId && rows.some((o) => o.trxId === order.trxId)) return { duplicate: true };
     rows.push(order);
     writeFile(rows);
     return { order };
@@ -54,7 +54,9 @@ const getCollection = () => {
       const client = new MongoClient(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 8000, maxPoolSize: 5 });
       await client.connect();
       const col = client.db(process.env.MONGODB_DB || "fexa").collection("orders");
-      await col.createIndex({ trxId: 1 }, { unique: true });
+      // TrxID must be unique, but free-trial requests have no TrxID -> partial index
+      try { await col.dropIndex("trxId_1"); } catch { /* old index not present */ }
+      await col.createIndex({ trxId: 1 }, { unique: true, name: "trxId_unique", partialFilterExpression: { trxId: { $type: "string" } } });
       return col;
     })().catch((e) => { colPromise = undefined; throw e; }); // retry on next request
   }

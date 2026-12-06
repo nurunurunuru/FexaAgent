@@ -6,6 +6,7 @@ import {
   Copy,
   Download,
   Eye,
+  Gift,
   EyeOff,
   Globe,
   Inbox,
@@ -34,6 +35,10 @@ const loadToken = () => {
   } catch { /* ignore */ }
   return "";
 };
+
+const PAY_NAMES = { bkash: "bKash", nagad: "Nagad", rocket: "Rocket" };
+const isTrial = (o) => o.type === "trial";
+const payName = (o) => PAY_NAMES[o.paymentMethod] || "bKash"; // older orders were bKash only
 
 const money = (n) => `৳${Number(n || 0).toLocaleString("en-US")}`;
 const fmtDate = (iso) =>
@@ -186,12 +191,12 @@ const Drawer = ({ order, onClose, onStatus, onDelete, busy }) => {
         </div>
 
         <div className="sa-drawer-body">
-          <div className="sa-amount">
+          <div className={`sa-amount ${isTrial(order) ? "is-trial" : ""}`}>
             <div>
               <small>{order.packageName} package</small>
-              <b>{order.leads.toLocaleString("en-US")} leads</b>
+              <b>{isTrial(order) ? "Free trial request" : `${order.leads.toLocaleString("en-US")} leads`}</b>
             </div>
-            <strong>{money(order.amount)}</strong>
+            <strong>{isTrial(order) ? "FREE" : money(order.amount)}</strong>
           </div>
 
           <h4>Customer</h4>
@@ -200,7 +205,7 @@ const Drawer = ({ order, onClose, onStatus, onDelete, busy }) => {
             <a href={`mailto:${order.email}`}>{order.email}</a>
           </Row>
           <Row label="WhatsApp" copy={order.whatsapp}>
-            <a href={waLink(order.whatsapp)} target="_blank" rel="noreferrer">{order.whatsapp}</a>
+            <a href={waLink(order.whatsapp)} target="_blank" rel="noreferrer">+88 {order.whatsapp}</a>
           </Row>
           <Row label="Website" copy={order.website || undefined}>
             {order.website ? (
@@ -210,11 +215,22 @@ const Drawer = ({ order, onClose, onStatus, onDelete, busy }) => {
             )}
           </Row>
 
-          <h4>bKash payment</h4>
-          <Row label="Paid from" copy={order.senderNumber}>{order.senderNumber}</Row>
-          <Row label="Transaction ID" copy={order.trxId}><code>{order.trxId}</code></Row>
-          <Row label="Amount">{money(order.amount)}</Row>
-          <Row label="Submitted">{fmtDate(order.createdAt)}</Row>
+          {isTrial(order) ? (
+            <>
+              <h4>Free trial</h4>
+              <Row label="Payment">No payment · trial request</Row>
+              <Row label="Submitted">{fmtDate(order.createdAt)}</Row>
+            </>
+          ) : (
+            <>
+              <h4>{payName(order)} payment</h4>
+              <Row label="Method"><span className={`sa-method is-${order.paymentMethod || "bkash"}`}>{payName(order)}</span></Row>
+              <Row label="Paid from" copy={order.senderNumber}>{order.senderNumber}</Row>
+              <Row label="Transaction ID" copy={order.trxId}><code>{order.trxId}</code></Row>
+              <Row label="Amount">{money(order.amount)}</Row>
+              <Row label="Submitted">{fmtDate(order.createdAt)}</Row>
+            </>
+          )}
           {order.statusUpdatedAt && <Row label="Status changed">{fmtDate(order.statusUpdatedAt)}</Row>}
 
           <div className="sa-quick">
@@ -235,7 +251,7 @@ const Drawer = ({ order, onClose, onStatus, onDelete, busy }) => {
         <div className="sa-drawer-foot">
           <div className="sa-actions">
             <button className="sa-btn-approve" disabled={busy || order.status === "approved"} onClick={() => onStatus(order.id, "approved")}>
-              <BadgeCheck size={16} /> Approve
+              <BadgeCheck size={16} /> {isTrial(order) ? "Activate trial" : "Approve"}
             </button>
             <button className="sa-btn-reject" disabled={busy || order.status === "rejected"} onClick={() => onStatus(order.id, "rejected")}>
               <XCircle size={16} /> Reject
@@ -270,6 +286,7 @@ const Dashboard = ({ token, onLogout }) => {
   const [error, setError] = useState("");
   const [tab, setTab] = useState("all");
   const [pkg, setPkg] = useState("all");
+  const [kind, setKind] = useState("all");
   const [q, setQ] = useState("");
   const [openId, setOpenId] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -334,8 +351,9 @@ const Dashboard = ({ token, onLogout }) => {
 
   const stats = useMemo(() => {
     const by = (s) => orders.filter((o) => o.status === s);
-    const sum = (arr) => arr.reduce((t, o) => t + o.amount, 0);
+    const sum = (arr) => arr.filter((o) => !isTrial(o)).reduce((t, o) => t + o.amount, 0);
     return {
+      trials: orders.filter(isTrial).length,
       total: orders.length,
       pending: by("pending").length,
       approved: by("approved").length,
@@ -349,16 +367,18 @@ const Dashboard = ({ token, onLogout }) => {
     return orders.filter((o) => {
       if (tab !== "all" && o.status !== tab) return false;
       if (pkg !== "all" && o.package !== pkg) return false;
+      if (kind === "trial" && !isTrial(o)) return false;
+      if (kind === "paid" && isTrial(o)) return false;
       if (!term) return true;
-      return [o.id, o.name, o.email, o.whatsapp, o.website, o.senderNumber, o.trxId]
+      return [o.id, o.name, o.email, o.whatsapp, o.website, o.senderNumber, o.trxId, o.paymentMethod]
         .join(" ")
         .toLowerCase()
         .includes(term);
     });
-  }, [orders, tab, pkg, q]);
+  }, [orders, tab, pkg, kind, q]);
 
   const exportCsv = () => {
-    const cols = ["id", "createdAt", "status", "packageName", "leads", "amount", "name", "email", "whatsapp", "website", "senderNumber", "trxId"];
+    const cols = ["id", "type", "createdAt", "status", "packageName", "leads", "amount", "name", "email", "whatsapp", "website", "paymentMethod", "senderNumber", "trxId"];
     const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const csv = [cols.join(","), ...filtered.map((o) => cols.map((c) => esc(o[c])).join(","))].join("\n");
     const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
@@ -404,6 +424,7 @@ const Dashboard = ({ token, onLogout }) => {
             <span className="sa-stat-ic"><Inbox size={18} /></span>
             <small>Total orders</small>
             <b>{stats.total}</b>
+            <em className="is-trial-note">{stats.trials} free trial{stats.trials === 1 ? "" : "s"}</em>
           </div>
           <div className="sa-stat is-amber">
             <span className="sa-stat-ic"><Clock size={18} /></span>
@@ -433,6 +454,11 @@ const Dashboard = ({ token, onLogout }) => {
               ))}
             </div>
             <div className="sa-tools-right">
+              <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Type">
+                <option value="all">Paid + Trials</option>
+                <option value="paid">Paid only</option>
+                <option value="trial">Free trials</option>
+              </select>
               <select value={pkg} onChange={(e) => setPkg(e.target.value)} aria-label="Package">
                 <option value="all">All packages</option>
                 <option value="basic">Basic</option>
@@ -468,7 +494,7 @@ const Dashboard = ({ token, onLogout }) => {
                       <th>Order</th>
                       <th>Customer</th>
                       <th>Package</th>
-                      <th>bKash payment</th>
+                      <th>Payment</th>
                       <th>Status</th>
                       <th>Date</th>
                     </tr>
@@ -483,11 +509,18 @@ const Dashboard = ({ token, onLogout }) => {
                         </td>
                         <td>
                           <span className={`sa-pkg is-${o.package}`}>{o.packageName}</span>
-                          <small>{money(o.amount)}</small>
+                          {isTrial(o) ? <span className="sa-trial-tag"><Gift size={11} /> Free trial</span> : <small>{money(o.amount)}</small>}
                         </td>
                         <td>
-                          <code>{o.trxId}</code>
-                          <small>from {o.senderNumber}</small>
+                          {isTrial(o) ? (
+                            <small className="sa-none">No payment</small>
+                          ) : (
+                            <>
+                              <span className={`sa-method is-${o.paymentMethod || "bkash"}`}>{payName(o)}</span>
+                              <code>{o.trxId}</code>
+                              <small>from {o.senderNumber}</small>
+                            </>
+                          )}
                         </td>
                         <td><StatusPill status={o.status} /></td>
                         <td className="nowrap">{fmtDate(o.createdAt)}</td>
@@ -506,9 +539,13 @@ const Dashboard = ({ token, onLogout }) => {
                     </div>
                     <div className="sa-card-mid">
                       <span className={`sa-pkg is-${o.package}`}>{o.packageName}</span>
-                      <strong>{money(o.amount)}</strong>
+                      {isTrial(o) ? <span className="sa-trial-tag"><Gift size={11} /> Free trial</span> : <strong>{money(o.amount)}</strong>}
                     </div>
-                    <small>TrxID <code>{o.trxId}</code> · from {o.senderNumber}</small>
+                    {isTrial(o) ? (
+                      <small>No payment · {o.whatsapp}</small>
+                    ) : (
+                      <small><span className={`sa-method is-${o.paymentMethod || "bkash"}`}>{payName(o)}</span> TrxID <code>{o.trxId}</code> · from {o.senderNumber}</small>
+                    )}
                     <small>{fmtDate(o.createdAt)}</small>
                   </button>
                 ))}

@@ -13,6 +13,7 @@
   "dependencies": {
     "@icons-pack/react-simple-icons": "^13.15.1",
     "country-flag-icons": "^1.6.20",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.46.0",
     "mongodb": "^7.10.0",
     "react": "^18.3.1",
