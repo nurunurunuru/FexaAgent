@@ -32,10 +32,26 @@ export const FOOTER_COLS = {
 };
 
 const SOCIALS = [
-  ["LinkedIn", LinkedinIcon],
-  ["Facebook", FacebookIcon],
-  ["X (Twitter)", TwitterIcon],
-  ["YouTube", YoutubeIcon],
+  {
+    name: "LinkedIn",
+    Icon: LinkedinIcon,
+    url: "https://www.linkedin.com/in/your-profile",
+  },
+  {
+    name: "Facebook",
+    Icon: FacebookIcon,
+    url: "",
+  },
+  {
+    name: "X (Twitter)",
+    Icon: TwitterIcon,
+    url: "https://x.com/your-profile",
+  },
+  {
+    name: "YouTube",
+    Icon: YoutubeIcon,
+    url: "https://www.youtube.com/@your-channel",
+  },
 ];
 
 const DEFAULT_TAGLINE = (
@@ -93,12 +109,20 @@ function Footer({
             </a>
 
             <div className="ft-socials">
-              {SOCIALS.map(([name, Icon]) => (
-                <a key={name} href="#" aria-label={name} className="ft-social">
-                  <Icon size={17} />
-                </a>
-              ))}
-            </div>
+  {SOCIALS.map(({ name, Icon, url }) => (
+    <a
+      key={name}
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={name}
+      title={name}
+      className="ft-social"
+    >
+      <Icon size={17} />
+    </a>
+  ))}
+</div>
           </div>
 
           {Object.entries(columns).map(([col, links]) => (

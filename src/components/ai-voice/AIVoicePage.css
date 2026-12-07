@@ -1917,3 +1917,41 @@ a.usecase-card .usecase-image { height: 100%; }
   .pk-card, .pk-btn, .pk-icon { transition: none !important; }
   .pk-card.is-featured::before { animation: none !important; }
 }
+
+
+/* ---------- VOICE WIDGET: conversational states ---------- */
+/* waveform shudhu tokhon nore jokhon AI bole ba shune */
+.voice-waveform span { transform: scaleY(0.12); animation-play-state: paused; opacity: 0.45; transition: opacity 0.3s; }
+.voice-waveform.is-live span { animation-play-state: running; opacity: 1; }
+.voice-waveform.phase-listening span { background: linear-gradient(180deg, #38bdf8, #0284c7); animation-duration: 0.8s; }
+.voice-waveform.phase-thinking span { opacity: 0.6; animation: voiceThink 1.2s ease-in-out infinite; animation-play-state: running; }
+.voice-waveform.phase-thinking span:nth-child(odd) { animation-delay: -0.4s; }
+@keyframes voiceThink { 0%, 100% { transform: scaleY(0.12); } 50% { transform: scaleY(0.38); } }
+
+.voice-avatar-large { animation-play-state: paused; }
+.voice-avatar-large.phase-speaking,
+.voice-avatar-large.phase-listening { animation-play-state: running; }
+.voice-avatar-large.phase-listening { border-color: rgba(2, 132, 199, 0.5); box-shadow: 0 0 40px rgba(2, 132, 199, 0.25); }
+
+.voice-status { min-height: 20px; }
+
+/* live caption */
+.voice-caption { width: 100%; min-height: 64px; margin-top: 12px; display: flex; justify-content: center; }
+.voice-line {
+  width: 100%; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5;
+  color: var(--soft); text-align: left; animation: voiceFadeUp 0.4s both;
+}
+.voice-line b { display: block; margin-bottom: 2px; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.voice-line.ai { background: rgba(11, 203, 133, 0.1); border: 1px solid var(--border); }
+.voice-line.ai b { color: var(--green2); }
+.voice-line.user { background: rgba(15, 23, 42, 0.05); border: 1px solid rgba(15, 23, 42, 0.07); }
+.voice-line.user b { color: var(--muted); }
+.voice-line.is-live { opacity: 0.75; font-style: italic; }
+.voice-notice { font-size: 12px; font-weight: 600; color: #e5484d; text-align: center; }
+
+/* mic: listening pulse */
+.voice-main-control.is-listening { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; animation: voiceMicPulse 1.4s ease-out infinite; }
+@keyframes voiceMicPulse {
+  0% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.5); }
+  100% { box-shadow: 0 0 0 20px rgba(2, 132, 199, 0); }
+}
